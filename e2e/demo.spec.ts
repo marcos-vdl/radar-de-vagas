@@ -51,6 +51,7 @@ test("candidaturas: mover, concluir e criar", async ({ page }) => {
   const erros = await entrarNaDemo(page);
   await page.getByRole("link", { name: "Candidaturas" }).click();
   const salvas = page.locator("section.coluna[aria-label=Salvas] article.cand");
+  await expect(salvas.first()).toBeVisible(); // espera o quadro carregar antes de contar
   const antes = await salvas.count();
   await salvas.first().getByRole("button", { name: "Mover para Enviadas" }).click();
   await expect(salvas).toHaveCount(antes - 1);
