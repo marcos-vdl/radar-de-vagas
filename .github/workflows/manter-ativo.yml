@@ -1,0 +1,25 @@
+name: Manter o Supabase ativo
+
+# O plano gratuito pausa o projeto depois de uma semana sem uso.
+# Uma consulta simples a cada 3 dias evita isso.
+on:
+  schedule:
+    - cron: "17 9 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar o banco
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          CHAVE: ${{ vars.VITE_SUPABASE_CHAVE_PUBLICA }}
+        run: |
+          resposta=$(curl -sS -w "\n%{http_code}" -X POST "$URL/rest/v1/rpc/ping" \
+            -H "apikey: $CHAVE" -H "Content-Type: application/json" -d '{}')
+          codigo=$(echo "$resposta" | tail -n1)
+          echo "Resposta: $(echo "$resposta" | head -n1) (HTTP $codigo)"
+          test "$codigo" = "200"
