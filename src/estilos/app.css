@@ -23,6 +23,8 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
+#raiz { min-height: 100vh; display: flex; flex-direction: column; }
+#raiz > * { flex-shrink: 0; }
 [hidden] { display: none !important; }
 a { color: var(--azul); }
 a:hover { color: var(--azul-escuro); }
@@ -68,7 +70,7 @@ code { background: #e9edf3; padding: 1px 6px; border-radius: 6px; font-size: .92
 .cartao { background: var(--branco); border: 1.5px solid var(--linha); border-radius: var(--raio); padding: 24px; }
 
 /* Entrar / criar conta */
-.auth { min-height: 100vh; display: flex; flex-wrap: wrap; }
+.auth { flex: 1 0 auto; min-height: 100vh; display: flex; flex-wrap: wrap; }
 .auth-lado {
   flex: 1 1 420px; background: var(--tinta); color: #fff;
   padding: 56px clamp(24px, 6vw, 72px); display: flex; flex-direction: column; justify-content: center; gap: 22px;
@@ -80,7 +82,7 @@ code { background: #e9edf3; padding: 1px 6px; border-radius: 6px; font-size: .92
 .auth-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; color: #c9d3e3; }
 .auth-lista li { display: flex; gap: 10px; align-items: center; }
 .auth-lista li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #3ddc97; flex: none; }
-.auth-caixa { flex: 1 1 420px; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 48px clamp(24px, 6vw, 72px); max-width: 560px; }
+.auth-caixa { flex: 1 1 420px; display: flex; flex-direction: column; gap: 18px; padding: 48px clamp(24px, 6vw, 72px) 24px; max-width: 560px; }
 .seletor { display: flex; gap: 4px; background: #e9edf3; padding: 4px; border-radius: 12px; align-self: flex-start; }
 .seletor button { min-height: 40px; padding: 0 18px; border: 0; border-radius: 9px; background: none; font-weight: 600; font-size: 14px; font-family: inherit; color: var(--tinta-suave); cursor: pointer; }
 .seletor button[aria-selected="true"] { background: var(--branco); color: var(--tinta); font-weight: 700; }
@@ -96,11 +98,17 @@ code { background: #e9edf3; padding: 1px 6px; border-radius: 6px; font-size: .92
 .aviso-faixa { max-width: 1240px; margin: 16px auto 0; padding: 12px 16px; border-radius: 12px; background: var(--verde-fundo); color: var(--verde-texto); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .aviso-faixa button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; font-size: 20px; color: inherit; cursor: pointer; }
 
-.pagina { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; outline: none; }
+.pagina { flex: 1 0 auto; width: 100%; max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; outline: none; }
 .em-breve { max-width: 640px; padding: 24px 0; }
 .em-breve p { color: var(--tinta-suave); line-height: 1.6; }
 .etiqueta { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 999px; background: #eef3ff; color: var(--azul) !important; font-weight: 700; font-size: 13px; }
 .conta { max-width: 560px; display: flex; flex-direction: column; gap: 18px; }
+
+/* Rodapé */
+.rodape { width: 100%; max-width: 1240px; margin: 0 auto; padding: 20px 24px 28px; display: flex; flex-wrap: wrap; gap: 6px 8px; font-size: 13px; color: var(--tinta-suave); }
+.rodape a { font-weight: 700; }
+.auth-caixa > h1 { margin-top: auto; }
+.auth-caixa .rodape { padding: 16px 0 0; margin: auto 0 0; border-top: 1px solid var(--linha); }
 
 @media (max-width: 640px) {
   h1 { font-size: 26px; }
@@ -109,7 +117,9 @@ code { background: #e9edf3; padding: 1px 6px; border-radius: 6px; font-size: .92
   .auth { flex-direction: column; }
   .auth-lado { padding: 28px 24px; flex: none; gap: 12px; }
   .auth-frase { font-size: 19px; }
-  .auth-caixa { flex: none; justify-content: flex-start; padding: 28px 24px 40px; }
+  .auth { min-height: 0; }
+  .auth-caixa { flex: 1 0 auto; padding: 28px 24px 20px; }
+  .auth-caixa > h1 { margin-top: 0; }
   .auth-lista { display: none; }
 }
 

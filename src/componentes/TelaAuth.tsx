@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Logo } from "./Logo";
+import { Rodape } from "./Rodape";
 
 export function TelaAuth({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export function TelaAuth({ titulo, children }: { titulo: string; children: React
       <main className="auth-caixa">
         <h1>{titulo}</h1>
         {children}
+        <Rodape />
       </main>
     </div>
   );

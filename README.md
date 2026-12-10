@@ -61,6 +61,6 @@ Detalhes técnicos em [`docs/ESTRUTURA.md`](docs/ESTRUTURA.md).
 
 ## Autor
 
-Marcos Vinicius Dutra Lima. [Portfólio](https://portifoliodevmarcos.netlify.app/)
+Marcos Vinicius Dutra Lima. [Portfólio](https://devmarcosdutra.netlify.app/)
 
 Licença MIT.

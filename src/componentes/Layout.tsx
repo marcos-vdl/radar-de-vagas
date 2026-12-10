@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router";
 import { Logo } from "./Logo";
+import { Rodape } from "./Rodape";
 
 type Props = { aviso?: string; aoFecharAviso?: () => void };
 
@@ -30,6 +31,7 @@ export function Layout({ aviso, aoFecharAviso }: Props) {
       <main id="conteudo" tabIndex={-1} className="pagina">
         <Outlet />
       </main>
+      <Rodape />
     </>
   );
 }
