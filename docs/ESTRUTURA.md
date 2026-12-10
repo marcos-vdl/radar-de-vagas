@@ -34,7 +34,7 @@ Navegador (React, GitHub Pages)
    │  login, leitura e gravação dos próprios dados (RLS)
    ▼
 Supabase ── Auth (cadastro, login, troca de senha)
-         ── PostgreSQL (perfis, buscas, curriculos, candidaturas, vagas)
+         ── PostgreSQL (perfis, buscas, curriculos, candidaturas + fontes, vagas_cache, uso_ia)
          ── Storage (PDF do currículo, pasta = id do usuário)
          ── Edge Functions
               ├─ vagas      → busca nas APIs públicas (Greenhouse, Lever, Ashby)
@@ -46,7 +46,7 @@ A chave pública do Supabase fica no site (é pública por natureza). O que prot
 
 ## Banco de dados
 
-Arquivo: `supabase/migrations/20261210160000_estrutura_inicial.sql`.
+Arquivos: `supabase/migrations/20261210160000_estrutura_inicial.sql` e `20261210200000_vagas_ia_conta.sql`.
 
 | Tabela | Uma linha por | Principais campos |
 | --- | --- | --- |
@@ -62,19 +62,26 @@ Regras:
 - PDFs no bucket privado `curriculos`, em `<id-do-usuario>/arquivo.pdf`, até 5 MB.
 - Função `ping()` liberada para o GitHub Actions manter o projeto ativo.
 
-Na etapa 3 entra a tabela `vagas` (compartilhada, só leitura para usuários logados), preenchida pela função `vagas`.
+Tabelas internas (RLS ligado, sem nenhuma permissão para `anon` ou `authenticated`; só as Edge Functions mexem):
+
+| Tabela | Para quê |
+| --- | --- |
+| `fontes` | Empresas buscadas: `tipo` (greenhouse, lever, ashby), `slug` e `nome`. Para incluir uma empresa: Table Editor > fontes > Insert row. O slug é o nome da empresa no endereço (`boards.greenhouse.io/wildlifestudios` → `wildlifestudios`). |
+| `vagas_cache` | Resposta de cada fonte guardada por 12 h. |
+| `uso_ia` | Chamadas da IA por pessoa por dia. A função `consumir_cota_ia` soma e bloqueia de forma atômica (devolve -1 no limite). |
 
 ## Edge Functions (contratos)
 
 **`vagas`** (etapa 3)
 
-- Entrada: `{ termos: string[], filtros: {...} }`.
-- Busca nas listas de empresas configuradas (Greenhouse, Lever, Ashby), filtra pelos termos, junta as repetidas e guarda em `vagas` por 12 h para não repetir chamadas.
-- Saída: lista de vagas normalizadas `{ id, titulo, empresa, local, modalidade, link, fonte, publicada_em, descricao }`.
+- `acao: "buscar"`, `termos: string[]` (até 4). Lê as empresas de `fontes` (Greenhouse, Lever, Ashby) e a Remotive (busca por palavra), com cache de 12 h. Uma vaga entra se todas as palavras do termo aparecem no cargo (com sinônimos pt/en; tecnologias podem estar na descrição). Junta repetidas e devolve até 150.
+- Saída: `{ vagas: [{ id, titulo, empresa, local, modalidade, link, fonte, publicada_em, descricao }], avisos: string[] }`.
+- `acao: "ler-link"`, `url`. Greenhouse, Lever e Ashby pela API; outras páginas pelo JobPosting (schema.org) ou pelo texto. Só `https`, sem IP nem nome interno, cada redirecionamento é conferido, até 2 MB. LinkedIn, Indeed, Gupy, Glassdoor, Catho, InfoJobs e Vagas.com são recusados com orientação para colar o texto.
+- Os filtros (modalidade, nível, cidade, data, compatibilidade mínima) são aplicados no navegador, para responder na hora.
 
 **`ia`** (etapas 2 e 3)
 
-- Exige usuário logado. Limite de 30 chamadas por pessoa por dia e textos de até 30 mil caracteres.
+- Exige usuário logado. Limite de 30 chamadas por pessoa por dia (`IA_LIMITE_DIA`) e textos de até 30 mil caracteres. Modelo em `GEMINI_MODELO` (padrão `gemini-3.5-flash`).
 - `acao: "analisar-curriculo"`: devolve problemas de leitura ATS, seções encontradas e a versão corrigida (só formato e ordem, sem inventar).
 - `acao: "comparar-vaga"`: devolve nota de 0 a 100, requisitos obrigatórios e desejáveis com tem ou falta, sugestões do tipo "você tem, mas não escreveu" e palavras-chave.
 - `acao: "carta"`: carta de apresentação curta a partir do currículo e da vaga.
@@ -83,6 +90,23 @@ Na etapa 3 entra a tabela `vagas` (compartilhada, só leitura para usuários log
 **`excluir-conta`** (etapa 5)
 
 - Apaga o PDF do Storage e o usuário do Auth (o resto vai em cascata). Não existe "exclusão de mentira".
+
+## Compatibilidade e nota ATS
+
+- **Lista de vagas:** cálculo local (`src/lib/compatibilidade.ts`). Um dicionário de ~65 habilidades reconhece grafias diferentes (ReactJS, Node, TS…). Nota = habilidades da vaga que estão no currículo ÷ habilidades da vaga. Com menos de 2 habilidades reconhecidas, mostra "—" em vez de inventar.
+- **Nota ATS:** checagem determinística (`src/lib/ats.ts`) sobre o texto que o pdf.js extrai: texto em imagem, colunas, contato, seções, datas, ícones, páginas e tamanho. Cada ponto perdido vira um item explicado.
+
+## Modo demonstração
+
+`src/lib/demo.ts` implementa a mesma interface de `src/lib/repositorio.ts` com dados fictícios guardados só na aba (sessionStorage). A IA responde com exemplos prontos ou com o cálculo local; com dados que não são de exemplo, ela avisa que é preciso criar conta. Nada é enviado para fora do navegador.
+
+## Testes
+
+| Comando | O que cobre |
+| --- | --- |
+| `npm test` | Vitest: erros e senha, checagem ATS, compatibilidade, modo demonstração. |
+| `npm run test:funcoes` | Deno: lógica da busca e validação da IA + as três Edge Functions de ponta a ponta com a rede simulada. |
+| `npm run e2e` | Playwright no modo demonstração, computador e celular. |
 
 ## Telas
 
@@ -99,11 +123,11 @@ Prévia aprovada no canvas "Radar de Vagas: prévia das telas".
 | Etapa | Entrega | Status |
 | --- | --- | --- |
 | 1 | Projeto base, cadastro, login, troca de senha, banco com RLS, publicação no GitHub Pages, ping | **feita** |
-| 2 | Meu currículo: envio do PDF, leitura com pdf.js, análise ATS pela IA, versão corrigida em PDF | |
-| 3 | Vagas: buscas e filtros, função `vagas`, compatibilidade, "Analisar vaga" (colar texto ou link) | |
-| 4 | Candidaturas: quadro, arrastar entre colunas, concluir, notas, lembretes, carta | |
-| 5 | Minha conta: exportar dados (JSON), excluir conta de verdade, aviso de privacidade completo | |
-| 6 | Modo demonstração para recrutadores, README com GIF, testes de ponta a ponta, post no LinkedIn | |
+| 2 | Meu currículo: envio do PDF, leitura com pdf.js, análise ATS, sugestões da IA, versão corrigida em PDF | **feita** |
+| 3 | Vagas: buscas e filtros, função `vagas`, compatibilidade, "Analisar vaga" (colar texto ou link) | **feita** |
+| 4 | Candidaturas: quadro, arrastar entre colunas, concluir, notas, lembretes, carta | **feita** |
+| 5 | Minha conta: exportar dados (JSON), excluir conta de verdade, aviso de privacidade completo | **feita** |
+| 6 | Modo demonstração para recrutadores, README com GIF, testes de ponta a ponta | **feita** (post no LinkedIn fica com o Marcos) |
 
 ## Regras do projeto
 

@@ -7,13 +7,16 @@ import { Entrar } from "./paginas/Entrar";
 import { RecuperarSenha } from "./paginas/RecuperarSenha";
 import { NovaSenha } from "./paginas/NovaSenha";
 import { Vagas } from "./paginas/Vagas";
+import { VagaDetalhe } from "./paginas/VagaDetalhe";
+import { AnalisarVaga } from "./paginas/AnalisarVaga";
 import { Curriculo } from "./paginas/Curriculo";
 import { Candidaturas } from "./paginas/Candidaturas";
 import { Conta } from "./paginas/Conta";
 import { Configurar } from "./paginas/Configurar";
+import { Privacidade } from "./paginas/Privacidade";
 
 export function App() {
-  const { sessao, carregando } = useSessao();
+  const { sessao, carregando, demo, dados } = useSessao();
   const navegar = useNavigate();
   const [aviso, setAviso] = useState("");
 
@@ -27,16 +30,19 @@ export function App() {
     if (pagina === "confirmado") setAviso("E-mail confirmado. Bem-vindo ao Radar de Vagas!");
   }, [navegar]);
 
-  if (!supabase) return <Configurar />;
   if (carregando) return <p className="carregando-tela">Carregando…</p>;
+  const logado = !!dados && (demo || !!sessao);
 
   return (
     <Routes>
-      <Route path="/entrar" element={sessao ? <Navigate to="/" replace /> : <Entrar />} />
-      <Route path="/recuperar" element={<RecuperarSenha />} />
-      <Route path="/nova-senha" element={<NovaSenha />} />
-      <Route element={sessao ? <Layout aviso={aviso} aoFecharAviso={() => setAviso("")} /> : <Navigate to="/entrar" replace />}>
+      <Route path="/privacidade" element={<Privacidade />} />
+      <Route path="/entrar" element={logado ? <Navigate to="/" replace /> : supabase ? <Entrar /> : <Configurar />} />
+      <Route path="/recuperar" element={supabase ? <RecuperarSenha /> : <Configurar />} />
+      <Route path="/nova-senha" element={supabase ? <NovaSenha /> : <Configurar />} />
+      <Route element={logado ? <Layout aviso={aviso} aoFecharAviso={() => setAviso("")} /> : <Navigate to="/entrar" replace />}>
         <Route index element={<Vagas />} />
+        <Route path="vaga" element={<VagaDetalhe />} />
+        <Route path="analisar" element={<AnalisarVaga />} />
         <Route path="curriculo" element={<Curriculo />} />
         <Route path="candidaturas" element={<Candidaturas />} />
         <Route path="conta" element={<Conta />} />

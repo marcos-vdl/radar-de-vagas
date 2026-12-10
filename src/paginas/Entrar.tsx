@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { supabase, enderecoDoSite } from "../lib/supabase";
+import { useSessao } from "../lib/sessao";
 import { traduzirErro, validarEmail, validarSenha } from "../lib/erros";
 import { TelaAuth } from "../componentes/TelaAuth";
 
 type Modo = "entrar" | "criar";
 
 export function Entrar() {
+  const { entrarDemo } = useSessao();
   const [modo, setModo] = useState<Modo>("entrar");
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -90,9 +92,9 @@ export function Entrar() {
           <label className="check">
             <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />
             <span>
-              Li o aviso: guardamos seu nome, e-mail, currículo e candidaturas só para o Radar funcionar. O texto
-              do currículo e das vagas é enviado à IA (Google Gemini) para a análise. Você pode excluir tudo em
-              "Minha conta".
+              Li o <Link to="/privacidade" target="_blank">aviso de privacidade</Link>: guardamos nome, e-mail,
+              currículo e candidaturas só para o Radar funcionar. Quando peço análise com IA, o texto vai para o
+              Google Gemini. Posso excluir tudo em "Minha conta".
             </span>
           </label>
         )}
@@ -105,6 +107,11 @@ export function Entrar() {
         </button>
         {modo === "entrar" && <Link to="/recuperar" className="link-sec">Esqueci minha senha</Link>}
       </form>
+
+      <div className="demo-caixa">
+        <p><strong>Só quer conhecer?</strong> Veja o Radar funcionando com dados fictícios, sem cadastro.</p>
+        <button type="button" className="btn btn-s" onClick={entrarDemo}>Ver demonstração</button>
+      </div>
     </TelaAuth>
   );
 }

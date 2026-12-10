@@ -1,10 +1,13 @@
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useNavigate } from "react-router";
+import { useSessao } from "../lib/sessao";
 import { Logo } from "./Logo";
 import { Rodape } from "./Rodape";
 
 type Props = { aviso?: string; aoFecharAviso?: () => void };
 
 export function Layout({ aviso, aoFecharAviso }: Props) {
+  const { demo, sairDemo } = useSessao();
+  const navegar = useNavigate();
   const classe = ({ isActive }: { isActive: boolean }) => (isActive ? "aba ativa" : "aba");
   return (
     <>
@@ -22,6 +25,12 @@ export function Layout({ aviso, aoFecharAviso }: Props) {
           <NavLink to="/conta" className={({ isActive }) => (isActive ? "conta-link ativa" : "conta-link")}>Minha conta</NavLink>
         </div>
       </header>
+      {demo && (
+        <div className="faixa-demo" role="note">
+          <span><strong>Modo demonstração:</strong> dados fictícios, nada é salvo e a IA responde com exemplos prontos.</span>
+          <button type="button" className="btn btn-leve" onClick={() => { sairDemo(); navegar("/entrar"); }}>Criar minha conta</button>
+        </div>
+      )}
       {aviso && (
         <div className="aviso-faixa" role="status">
           <span>{aviso}</span>

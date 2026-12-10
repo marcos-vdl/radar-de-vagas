@@ -24,8 +24,18 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
       - run: npm ci
-      - run: npm test
+      - name: Testes de unidade (site)
+        run: npm test
+      - name: Testes das Edge Functions
+        run: npm run test:funcoes
+      - name: Testes de ponta a ponta (modo demonstração)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
       - name: Montar o site
         run: npm run build
         env:
