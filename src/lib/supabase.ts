@@ -1,7 +1,16 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const chave = import.meta.env.VITE_SUPABASE_CHAVE_PUBLICA as string | undefined;
+// Nome padrão do Supabase; o antigo (VITE_SUPABASE_CHAVE_PUBLICA) continua aceito
+const chave = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_CHAVE_PUBLICA) as
+  | string
+  | undefined;
+
+/** Quais variáveis faltam (usado só para mostrar no modo de desenvolvimento). */
+export const variaveisFaltando: string[] = [
+  ...(url ? [] : ["VITE_SUPABASE_URL"]),
+  ...(chave ? [] : ["VITE_SUPABASE_PUBLISHABLE_KEY"]),
+];
 
 /** null quando o .env.local não foi preenchido: o app mostra como configurar. */
 export const supabase: SupabaseClient | null =

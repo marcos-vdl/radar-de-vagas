@@ -30,7 +30,7 @@ jobs:
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_CHAVE_PUBLICA: ${{ vars.VITE_SUPABASE_CHAVE_PUBLICA }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - name: Guardar o site montado
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4

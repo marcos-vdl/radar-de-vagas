@@ -16,7 +16,7 @@ jobs:
       - name: Consultar o banco
         env:
           URL: ${{ vars.VITE_SUPABASE_URL }}
-          CHAVE: ${{ vars.VITE_SUPABASE_CHAVE_PUBLICA }}
+          CHAVE: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           resposta=$(curl -sS -w "\n%{http_code}" -X POST "$URL/rest/v1/rpc/ping" \
             -H "apikey: $CHAVE" -H "Content-Type: application/json" -d '{}')

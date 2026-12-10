@@ -1,12 +1,18 @@
+import { variaveisFaltando } from "../lib/supabase";
+
 export function Configurar() {
   return (
-    <section className="em-breve">
-      <h1>Falta configurar o Supabase</h1>
-      <p>
-        Copie o arquivo <code>.env.example</code> para <code>.env.local</code>, preencha a URL e a chave pública do seu
-        projeto e rode <code>npm run dev</code> de novo. No GitHub, cadastre os mesmos valores em
-        Settings › Secrets and variables › Actions.
-      </p>
-    </section>
+    <main className="pagina">
+      <section className="em-breve">
+        <h1>Site em configuração</h1>
+        <p>O Radar de Vagas ainda não foi ligado ao banco de dados. Volte em alguns minutos.</p>
+        {import.meta.env.DEV && (
+          <p className="msg-erro">
+            Só aparece no seu computador: falta {variaveisFaltando.join(" e ")} no arquivo .env.local na raiz do
+            projeto. Salve o arquivo e rode npm run dev de novo.
+          </p>
+        )}
+      </section>
+    </main>
   );
 }
